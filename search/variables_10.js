@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['t_0',['t',['../structhazg1.html#a68679c997c0d6ab63d132e02ffbb219a',1,'hazg1::T'],['../structhazg3.html#acd496843c6bb98eae927b645b4285fda',1,'hazg3::T']]],
+  ['t_0',['T',['../structhazg1.html#a68679c997c0d6ab63d132e02ffbb219a',1,'hazg1::T'],['../structhazg3.html#acd496843c6bb98eae927b645b4285fda',1,'hazg3::T']]],
   ['tau_1',['tau',['../structlate.html#a724a79a23f5ce55cee0fd8f960ad91d9',1,'late']]],
   ['thalf_2',['tHalf',['../structearly.html#ac8b3aed5a7450b69df73aeca7e31e6c4',1,'early']]],
   ['theta_3',['theta',['../structcommon.html#a6ca96a0e1830bc6ee17317862c53f960',1,'common']]],
