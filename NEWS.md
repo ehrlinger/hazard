@@ -8,6 +8,31 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
 
 ### Fixes
 
+* **64-bit builds: `memclc1()` and `memclc2()` wrote 8-byte values into
+  4-byte work-array offsets** (#47). Their definitions took `long *` where
+  the headers, and every caller, use `int *`. On LP64 platforms (64-bit
+  macOS and Linux) each call also overwrote the neighbouring offset. The
+  definitions now match the headers, and each file includes its own header
+  so the compiler checks the prototype. On macOS arm64 the three bundled
+  `hzr.J24407` fixtures failed before this fix (one stopped on SETCOE1200;
+  one converged to wrong estimates with no standard errors). After it, all
+  three reproduce their reference listings: estimates identical, standard
+  errors within 0.2%, except one parameter in X38 (#50).
+* **64-bit builds: the optimizer's iteration count was wiped on every
+  step** (#47). `LINESR()` and `UMSTOP()` had the same mismatch, `long *`
+  against `int` fields, and their 8-byte stores of zero cleared the
+  neighbouring iteration counter and consecutive-step count. Every fit
+  reported "terminated after 0 iterations", `MI=` was ignored, and the
+  `CONDITION=` exit could not fire. Some fits stopped short of the optimum
+  while printing "Convergence attained": the corpus job
+  `hm.death.AVC.1` reported a log-likelihood of -196.427 at 0 iterations,
+  where HAZARD 4.3.0 and this build reach -181.109 in 6, and stepwise
+  selection then followed a different path. Eight more definitions declared
+  `long` by-value parameters against `int` prototypes (`UMSTP0`, `DQSTAT`,
+  `phasidx`, `finprmx`, `setparmno`, `setprmf`, `hzfxpf`, `hzfxpi`). All
+  ten now match their headers and include them. Across the three fixtures
+  and the nine corpus jobs, iteration counts match the reference listings
+  wherever the reference ran the same steps.
 * **Start/stop fits under `CONSERVE` with fixed shapes and covariates now get
   standard errors** (#49). The analytic Hessian in `d2lcon()` read the
   start-time term's log scale from `lmu[]`, which is never filled on that path,

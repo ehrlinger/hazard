@@ -1,8 +1,9 @@
 #include <string.h>
 #include "hazard.h"
+#include "finprmx.h"
 /****************************************************************/
 /* FINPRMX called from THETA_X                                  */
-void finprmx(int *i,int phasno,long spt,long ept){
+void finprmx(int *i,int phasno,int spt,int ept){
   int j;
 
   if(C->phase[phasno]!=1)

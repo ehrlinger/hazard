@@ -1,10 +1,11 @@
 #include <string.h>
 #include "hazard.h"
 #include "setidxs.h"
+#include "phasidx.h"
 
 /****************************************************************/
 /* PHASEIDX called from hazrd2.c:HZ2LOOP, hazrd4.c:HZ4LOOP      */
-void phasidx(int *i,int phasno,long spt,long ept){
+void phasidx(int *i,int phasno,int spt,int ept){
   int j;
 
   if(C->phase[phasno]!=1)
