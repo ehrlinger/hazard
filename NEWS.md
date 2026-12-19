@@ -4,6 +4,20 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
 
 ---
 
+## Unreleased
+
+### Fixes
+
+* **Start/stop fits under `CONSERVE` with fixed shapes and covariates now get
+  standard errors** (#49). The analytic Hessian in `d2lcon()` read the
+  start-time term's log scale from `lmu[]`, which is never filled on that path,
+  so the covariance came from uninitialised memory. On the new regression job
+  `tests/hzr.J49.X1` (simulated, 400 subjects, 203 with a start time) the
+  unfixed program stopped with "Possible singularity detected" and printed no
+  standard errors. The fixed program's standard errors agree with
+  TemporalHazard's analytic `vcov()` to four significant figures. Estimates and
+  the log-likelihood do not change.
+
 ## v4.4.6 — Hardened startup validation + invocation telemetry (2026-04-29)
 
 ### New behavior
