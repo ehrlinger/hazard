@@ -10,6 +10,9 @@
  * Zero global-state dependency.
  */
 
+/* fileno() (POSIX) and putenv() (X/Open) are not C99: -std=c99 hides
+   them, and GCC 14+ rejects the implicit declarations. */
+#define _XOPEN_SOURCE 700
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
