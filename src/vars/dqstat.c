@@ -9,8 +9,9 @@
 
 
 #include "hzr_set_error.h"
+#include "dqstat.h"
 
-void DQSTAT(double *chol,int nvar,int indx,long iphas,double *qbeta,
+void DQSTAT(double *chol,int nvar,int indx,int iphas,double *qbeta,
 	    double *qse,double *qz,double *qp,int *qflag,double *qtol,
 	    double *d2llad,double *wk)
 
