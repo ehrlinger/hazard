@@ -184,8 +184,8 @@ void DCOVAR(double *beta,int nvar,logical noshap,double fx,int *index,
     stmode = HZRstr.mode;
     HZRstr.mode = 2;
 
-    /* GET NUMERIC DERIVATIVES */
-    FDHESS(cov,corr,d2ll,znorm,pnorm,fx,DHAZRD,nvar);
+    /* GET NUMERIC DERIVATIVES (CENTRAL DIFFERENCES, #50) */
+    CDHESS(cov,corr,d2ll,znorm,fx,DHAZRD,nvar);
 
     /**
        RESTORE PROCEDURE TO ITS ORIGINAL STATE, AND DO SO BEFORE
