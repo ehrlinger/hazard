@@ -4,6 +4,21 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
 
 ---
 
+## Unreleased
+
+### Fixes
+
+* **64-bit builds: `memclc1()` and `memclc2()` wrote 8-byte values into
+  4-byte work-array offsets** (#47). Their definitions took `long *` where
+  the headers, and every caller, use `int *`. On LP64 platforms (64-bit
+  macOS and Linux) each call also overwrote the neighbouring offset. The
+  definitions now match the headers, and each file includes its own header
+  so the compiler checks the prototype. On macOS arm64 the three bundled
+  `hzr.J24407` fixtures failed before this fix (one stopped on SETCOE1200;
+  one converged to wrong estimates with no standard errors). After it, all
+  three reproduce their reference listings: estimates identical, standard
+  errors within 0.2%, except one parameter in X38 (#50).
+
 ## v4.4.6 — Hardened startup validation + invocation telemetry (2026-04-29)
 
 ### New behavior
