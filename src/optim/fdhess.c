@@ -131,14 +131,16 @@ void FDHESS(double *xc,double *sx,double *H,double *stpsiz,
 ***********************************************************************/
 
 /* Step for coordinate I, before it is rounded to a representable one:
-   EPS**(1/4) * MAX(|X|, 1). DCOVAR passes SX = 1/|BETA|, which gives no
-   floor, so a parameter near zero would get a step too small to survive
-   round-off (#50). The floor of 1 suits the log-scale shapes and
-   intercepts; SX is not used. */
+   EPS**(1/4) * MAX(|X|, 1/SX). As in FDHESS, SX is 1 over the parameter's
+   typical size. A relative step alone fails for a parameter near zero:
+   the step is too small to survive round-off (#50). DCOVAR passes SX = 1
+   for shapes and intercepts, which are on the log scale, and SX = MAX|X|
+   for a covariate's coefficient, so that its floor moves the linear
+   predictor by about EPS**(1/4) whatever the covariate's units. */
 static double cdhess_step(double x, double sx)
 {
-  (void)sx;
-  return pow(DBL_EPSILON,0.25)*((fabs(x)>ONE) ? fabs(x) : ONE);
+  double typ = (sx>ZERO) ? ONE/sx : ONE;
+  return pow(DBL_EPSILON,0.25)*((fabs(x)>typ) ? fabs(x) : typ);
 }
 
 void CDHESS(double *xc,double *sx,double *H,double *stpsiz,

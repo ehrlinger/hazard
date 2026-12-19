@@ -13,6 +13,26 @@
 #include "normal.h"
 #include "hzr_set_error.h"
 
+/* SX FOR CDHESS: 1 OVER THE TYPICAL SIZE OF THETA(T). A COVARIATE'S
+   COEFFICIENT GETS MAX|X| OVER THE OBSERVATIONS, SO ITS STEP IS SCALED
+   TO THE COVARIATE'S UNITS; SHAPES AND INTERCEPTS GET 1 (#50). */
+static double dcovar_sx(int t)
+{
+  int k,I,ix;
+  double v,xmax = ZERO;
+
+  for(k=0; k<HZRstr.ivar; k++)
+    if(HZRstr.indxt[k]==t && HZRstr.indxx[k]>0) {
+      ix = HZRstr.indxx[k];
+      for(I=0; I<Common.Nobs; I++) {
+        v = fabs(Common.obs[ix+(I*HZRstr.pp7)-1]);
+        if(v>xmax) xmax = v;
+      }
+      break;
+    }
+  return (xmax>ZERO) ? xmax : ONE;
+}
+
 void DCOVAR(double *beta,int nvar,logical noshap,double fx,int *index,
 	    double *theta,double *d2ll,double *cov,double *corr, 
 	    double *sd, double *znorm,double *pnorm,int *flag,
@@ -82,8 +102,8 @@ void DCOVAR(double *beta,int nvar,logical noshap,double fx,int *index,
          CONCOMITANT VARIABLES, WE USE ANALYTICAL DERIVATIVES AS
          SET UP FOR US USING SETDLL.  HOWEVER, IF THERE ARE
          SHAPING PARAMETERS, WE MUST USE NUMERIC SECOND DERIVATIVES.
-         THIS REQUIRES THE USE OF FDHESS WITH ITS VARIOUS
-         ASSOCIATED INFORMATION.
+         THIS REQUIRES THE USE OF CDHESS WITH ITS VARIOUS
+         ASSOCIATED INFORMATION (CENTRAL DIFFERENCES, #50).
 
      2.  IF WE ARE USING ANALYTICAL DERIVATIVES, THEN SETDLL MUST BE
          PROPERLY INITIALIZED BEFORE CALLING THIS ROUTINE.
@@ -94,7 +114,7 @@ void DCOVAR(double *beta,int nvar,logical noshap,double fx,int *index,
    SUBROUTINES REQUIRED
      CHLSKM - CHOLESKY FACTORIZATION OF SECOND DERIVATIVES
      CHOSLV - SOLUTION OF EQUATIONS GIVEN FACTORED MATRIX
-     FDHESS - CALCULATE SECOND DERIVATIVES NUMERICALLY
+     CDHESS - CALCULATE SECOND DERIVATIVES NUMERICALLY
      MACHIN - DETERMINE FLOATING POINT ENVIRONMENT OF COMPUTER
      NORMAL - P-VALUE FROM NORMAL DISTRIBUTION
      RESTOR - RESTORE MODEL PARAMETERS AFTER BEING DISTURBED
@@ -177,7 +197,7 @@ void DCOVAR(double *beta,int nvar,logical noshap,double fx,int *index,
 	 DERIVATIVES
       **/
       cov[i] = beta[i];
-      corr[i] = ONE/fabs(beta[i]);
+      corr[i] = dcovar_sx(index[i]);
     }
 
     /* TURN OFF CONSERVATION OF EVENTS (WILL BE RESTORED LATER) */
