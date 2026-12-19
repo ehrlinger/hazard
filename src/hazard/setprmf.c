@@ -4,10 +4,11 @@
 #include <stmtfld.h>
 #include <stmtopts.h>
 #include <notspec.h>
+#include "setprmf.h"
 
 /****************************************************************/
 /* SETPRMF called from PARMPRC                                  */
-void setprmf(int parmno,int ispecno,long statno,long optno,
+void setprmf(int parmno,int ispecno,int statno,int optno,
 	     double *fixpvar){
   if(notspec(parmno))
     ispec(ispecno) = 2;

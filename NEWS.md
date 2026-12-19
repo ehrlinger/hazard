@@ -18,6 +18,21 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
   one converged to wrong estimates with no standard errors). After it, all
   three reproduce their reference listings: estimates identical, standard
   errors within 0.2%, except one parameter in X38 (#50).
+* **64-bit builds: the optimizer's iteration count was wiped on every
+  step** (#47). `LINESR()` and `UMSTOP()` had the same mismatch, `long *`
+  against `int` fields, and their 8-byte stores of zero cleared the
+  neighbouring iteration counter and consecutive-step count. Every fit
+  reported "terminated after 0 iterations", `MI=` was ignored, and the
+  `CONDITION=` exit could not fire. Some fits stopped short of the optimum
+  while printing "Convergence attained": the corpus job
+  `hm.death.AVC.1` reported a log-likelihood of -196.427 at 0 iterations,
+  where HAZARD 4.3.0 and this build reach -181.109 in 6, and stepwise
+  selection then followed a different path. Eight more definitions declared
+  `long` by-value parameters against `int` prototypes (`UMSTP0`, `DQSTAT`,
+  `phasidx`, `finprmx`, `setparmno`, `setprmf`, `hzfxpf`, `hzfxpi`). All
+  ten now match their headers and include them. Across the three fixtures
+  and the nine corpus jobs, iteration counts match the reference listings
+  wherever the reference ran the same steps.
 
 ## v4.4.6 — Hardened startup validation + invocation telemetry (2026-04-29)
 

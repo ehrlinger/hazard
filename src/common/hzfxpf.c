@@ -5,8 +5,9 @@
 #include "hzdinc.h"
 
 #include "hzf_col.h"
+#include "hzfxpf.h"
 
-void hzfxpf(double value,int places,int precsn,long column){
+void hzfxpf(double value,int places,int precsn,int column){
   double prtval;
   int i;
 

@@ -2,6 +2,7 @@
 #include <math.h>
 
 #include "common.h"
+#include "umstp0.h"
 
 /*
 umstp0 was modified: the counter in the for loop was
@@ -13,7 +14,7 @@ occured as the Fortran code was translated to C
 
 
 void UMSTP0(double *x0,double f0,double *g0,double *sx,double typf,
-	    double gradtl,int *trmcod,int *consec,long n)
+	    double gradtl,int *trmcod,int *consec,int n)
 
      /***********************************************************************
 

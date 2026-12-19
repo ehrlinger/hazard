@@ -1,6 +1,7 @@
 #include <string.h>
 #include <math.h>
 #include "common.h"
+#include "umstop.h"
 /*
 umstop was modified: the counters in the for loops were
 originally initialized to 1, this was changed to 0.
@@ -12,7 +13,7 @@ occured as the Fortran code was translated to C
 
 void UMSTOP(double *xc,double *xplus,double *gplus,double *sx,
 	    double fplus, double typf,double gradtl,double stptol,
-	    int iret,int itrcnt, long itrlmt,long *trmcod,
+	    int iret,int itrcnt, int itrlmt,int *trmcod,
 	    int *consec,logical maxtkn,int n)
 
      /***********************************************************************

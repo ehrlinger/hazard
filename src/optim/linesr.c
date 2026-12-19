@@ -7,11 +7,12 @@
 #include "dqdot.h"
 #include "rquad.h"
 #include "fdgrad.h"
+#include "linesr.h"
 
 void LINESR(double *xc,double *xplus,double *gc,double *gplus,double fc,
 	    double *fplus,double *p,double *wk,double *sx,double maxstp,
 	    double stptol,void (*fn)(double *,double *,int),
-	    void (*grad)(double *,int),double eta,int n,long *iret,
+	    void (*grad)(double *,int),double eta,int n,int *iret,
 	    logical *maxtkn,logical angrad,logical newton)
 
      /***********************************************************************
