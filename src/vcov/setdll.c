@@ -642,6 +642,9 @@ void d2lcon(double *d2ll)
 
  
     /* CALCULATE LOG CUMULATIVE HAZARD FUNCTION FOR STARTING TIME (STIME) */
+    /* UNDER CONSERVE (MODE<=0) LMU[] IS NEVER FILLED WHEN P>0: TAKE THE
+       PER-OBSERVATION LOG SCALE FROM HZRSTR.LNMU*, AS THE EVENT AND
+       CENSORING BLOCKS DO (#49) */
 
     stime = Common.obs[Im1p7+6];
     if(stime>ZERO) {
@@ -653,12 +656,12 @@ void d2lcon(double *d2ll)
 	  if(Common.errorno) return ;
 	  HZRstr.lng1st[I] = lnG1;
 	}
-	lcfst[1] = lmu[1]+lnG1;
+	lcfst[1] = ((HZRstr.mode<=0) ? HZRstr.lnmu1[I] : lmu[1])+lnG1;
 	if(!hzr_cum_haz_calc_m(&cumhst,&cfst[1],lcfst[1])) return ;
       }
 
       if(Common.phase[2]==1) {
-	lcfst[2] = lmu[2]+HZRstr.lng2st[I];
+	lcfst[2] = ((HZRstr.mode<=0) ? HZRstr.lnmu2[I] : lmu[2])+HZRstr.lng2st[I];
 	if(!hzr_cum_haz_calc_m(&cumhst,&cfst[2],lcfst[2])) return ;
       }
 
@@ -670,7 +673,7 @@ void d2lcon(double *d2ll)
 	  if(Common.errorno) return ;
 	  HZRstr.lng3st[I] = lnG3;
 	}
-	lcfst[3] = lmu[3]+lnG3;
+	lcfst[3] = ((HZRstr.mode<=0) ? HZRstr.lnmu3[I] : lmu[3])+lnG3;
 	if(!hzr_cum_haz_calc_m(&cumhst,&cfst[3],lcfst[3])) return ;
       } 
     }

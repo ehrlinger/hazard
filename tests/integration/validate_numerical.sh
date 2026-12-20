@@ -296,6 +296,85 @@ run_version_regression() {
 }
 
 # ------------------------------------------------------------------ #
+# Test case: hzr.J49.X1 (#49)                                         #
+#   CONSERVE, every shape fixed, covariates, LCENSOR start times:     #
+#   the analytic Hessian d2lcon() must produce standard errors.       #
+#   Before the fix its start-time term read uninitialised lmu[]: the  #
+#   job usually exited 1 with every Std error printed as ".", and     #
+#   sometimes printed wrong standard errors.                          #
+#   Asserts exit status, log likelihood, and each of the five         #
+#   standard errors within 1% of tests/hzr.J49.X1.lst.                #
+# ------------------------------------------------------------------ #
+
+run_hzr_J49_X1() {
+    local test_name="hzr.J49.X1"
+    local job="${TESTS_DIR}/${test_name}.sas"
+    local data="${TESTS_DIR}/${test_name}.dta"
+    local run_dir="${TMPDIR}/${test_name}"
+    local output_file="${run_dir}/${test_name}.lst"
+
+    echo ""
+    echo "--- ${test_name} ---"
+
+    if [ ! -f "${job}" ] || [ ! -f "${data}" ]; then
+        fail "${test_name}:fixture" "missing ${job} or ${data}"; return
+    fi
+
+    # opnfils() looks for hzr.<study>.<dset>.dta, or hzr_<study>_<dset>.dta
+    # on Windows builds; stage both names.
+    mkdir -p "${run_dir}"
+    cp "${data}" "${run_dir}/hzr.J49.X1.dta"
+    cp "${data}" "${run_dir}/hzr_J49_X1.dta"
+
+    local rc=0
+    TMPDIR="${run_dir}" "${HAZARD_BIN}" < "${job}" > "${output_file}" 2>&1 || rc=$?
+    if [ "${rc}" -eq 0 ]; then
+        pass "${test_name}:exit_status"
+    else
+        fail "${test_name}:exit_status" "hazard exited ${rc}; last lines of output:"
+        tail -n 15 "${output_file}" | sed 's/^/          /'
+    fi
+
+    # This listing puts the value on the line after its label (";  -544.669").
+    local ll
+    ll="$(awk '/Log likelihood/ { getline; sub(/^;[ ]*/, ""); v = $0 }
+               END { print v }' "${output_file}")"
+    if numbers_equal_dp "${ll}" "-544.669" 3; then
+        pass "${test_name}:loglik (${ll})"
+    else
+        fail "${test_name}:loglik" "got '${ll}', expected -544.669"
+    fi
+
+    # In the Parameter Estimate Summary each parameter row is a "+2,<name>"
+    # line, then the estimate, then the standard error.  Each standard
+    # error must be within 1% of the reference listing.  A numeric check
+    # alone is not enough: the unfixed build sometimes prints plausible
+    # wrong values (E0 0.358 against 0.768), depending on what is on the
+    # stack.  arm64 and x86-64 agree to about 0.01%.
+    local ses expected="0.7675686 0.8046107 0.1980138 0.1217208 0.1970164"
+    ses="$(awk '
+        /Parameter Estimate Summary/ { insum = 1 }
+        insum && /^\+2,[A-Z]/        { n = NR }
+        insum && n && NR == n + 2    { sub(/^\+[0-9]+,[ ]*/, ""); printf "%s ", $0 }
+        insum && /^<20/              { insum = 0 }
+    ' "${output_file}")"
+    if awk -v got="${ses}" -v want="${expected}" 'BEGIN {
+            n = split(got, g, " "); m = split(want, w, " ")
+            if (n != m) exit 1
+            for (i = 1; i <= m; i++) {
+                if (g[i] !~ /^[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?$/) exit 1
+                d = g[i] - w[i]; if (d < 0) d = -d
+                if (d > 0.01 * w[i]) exit 1
+            }
+        }'; then
+        pass "${test_name}:standard_errors (${ses% })"
+    else
+        fail "${test_name}:standard_errors" \
+             "got '${ses% }', expected within 1% of '${expected}'"
+    fi
+}
+
+# ------------------------------------------------------------------ #
 # Main                                                                 #
 # ------------------------------------------------------------------ #
 
@@ -312,6 +391,7 @@ run_hz_death_AVC
 run_hm_death_AVC
 run_hz_deadp_KUL
 run_version_regression
+run_hzr_J49_X1
 
 echo ""
 echo "========================================"
