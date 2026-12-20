@@ -320,15 +320,19 @@ run_hzr_J49_X1() {
         fail "${test_name}:fixture" "missing ${job} or ${data}"; return
     fi
 
+    # opnfils() looks for hzr.<study>.<dset>.dta, or hzr_<study>_<dset>.dta
+    # on Windows builds; stage both names.
     mkdir -p "${run_dir}"
-    cp "${data}" "${run_dir}/"
+    cp "${data}" "${run_dir}/hzr.J49.X1.dta"
+    cp "${data}" "${run_dir}/hzr_J49_X1.dta"
 
     local rc=0
     TMPDIR="${run_dir}" "${HAZARD_BIN}" < "${job}" > "${output_file}" 2>&1 || rc=$?
     if [ "${rc}" -eq 0 ]; then
         pass "${test_name}:exit_status"
     else
-        fail "${test_name}:exit_status" "hazard exited ${rc}"
+        fail "${test_name}:exit_status" "hazard exited ${rc}; last lines of output:"
+        tail -n 15 "${output_file}" | sed 's/^/          /'
     fi
 
     # This listing puts the value on the line after its label (";  -544.669").
