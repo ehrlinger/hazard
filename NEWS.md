@@ -33,6 +33,20 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
   ten now match their headers and include them. Across the three fixtures
   and the nine corpus jobs, iteration counts match the reference listings
   wherever the reference ran the same steps.
+* **Standard errors now use a central-difference Hessian when a shape is
+  estimated** (#50). `DCOVAR` used `FDHESS`, a one-sided forward difference
+  with step 6.06e-6 x |beta| and no floor. Its error is O(step), and a
+  parameter near zero got a step too small to survive round-off. The new
+  `CDHESS` (in `src/optim/fdhess.c`) uses central differences, error
+  O(step^2). Its step is eps^(1/4) x max(|beta|, typical size), where the
+  typical size is 1 for shapes and intercepts and 1/max|x| for a covariate's
+  coefficient, so the step suits the covariate's units. `FDHESS` is unchanged
+  and still serves the optimizer, so estimates and iteration paths do not
+  move. On fixture X38, the early intercept E0 (estimate 0.003) had a listed
+  SE of 0.0159; the central-difference SE is 0.3391, which TemporalHazard's
+  analytic Hessian confirms (0.3390). Elsewhere, SEs on the bundled fixtures
+  and the corpus jobs stay within 0.2% of the reference listings. Fits with
+  every shape fixed use the analytic `d2lcon` and do not change.
 
 ## v4.4.6 — Hardened startup validation + invocation telemetry (2026-04-29)
 
