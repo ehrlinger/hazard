@@ -56,6 +56,21 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
   standard errors. The fixed program's standard errors agree with
   TemporalHazard's analytic `vcov()` to four significant figures. Estimates and
   the log-likelihood do not change.
+* **`WEIGHT` now scales only the event's log-hazard term, as in production
+  HAZARD 4.3.0** (#56). The source multiplied an event subject's cumulative
+  hazard (its exposure) by the weight as well, in the likelihood, the
+  Conservation of Events step and the derivatives. A censored subject's
+  exposure was never weighted. The 4.3.0 binary in production does not weight
+  exposure. With a constant hazard its estimate is the sum of the weights over
+  the total follow-up time, as the comment in `setlik.c` and the `WEIGHT`
+  documentation describe. On a four-row probe run against the production binary
+  the two disagreed: log(muC) -0.693147 in production, -1.09861 here before
+  this fix, -0.693147 after it. The corpus job `hz.tm123.OMC` now ends at the
+  4.3.0 listing's log-likelihood, -576.557, where this build reported -581.528,
+  and its iteration 0 is identical to that listing. Unweighted jobs do not
+  change: the other eight corpus jobs give byte-identical listings. Weighted
+  interval-censored rows (`ICENSOR` with `WEIGHT`) are not changed here and are
+  still being checked against production.
 
 ## v4.4.6 — Hardened startup validation + invocation telemetry (2026-04-29)
 

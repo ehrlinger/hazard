@@ -497,7 +497,7 @@ logical DCEOBJ_obs_loop(void)
 
   /* NOW FORM THE LOG LIKLIHOOD FUNCTION FOR THIS OBSERVATION */
   c2 = Common.obs[G.Im1p7+3];
-  llike = -(c1w+c2+c3w)*(cumhaz-cumhst);
+  llike = -(c1+c2+c3w)*(cumhaz-cumhst);  /* weight scales the event term only (#56) */
   if(c1>ZERO)
     llike += c1w*lhazrd;
   if(c3>ZERO)

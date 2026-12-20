@@ -744,7 +744,7 @@ void d2lcon(double *d2ll)
  
     /* NOW FORM THE LOG LIKLIHOOD FUNCTION */
     c2 = Common.obs[Im1p7+3];
-    c1c2c3 = c1w+c2+c3w;
+    c1c2c3 = c1+c2+c3w;  /* weight scales the event term only (#56) */
       
     /**
        NOW CALCULATE THE SCALING FACTORS FOR EACH DERIVATIVE IF THESE
