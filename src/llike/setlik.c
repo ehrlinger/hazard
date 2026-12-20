@@ -459,7 +459,7 @@ logical SETLIK_obs_loop(void){
  
   /* NOW FORM THE LOG LIKLIHOOD FUNCTION */
   c2 = Common.obs[G.Im1p7+3];
-  c1c2c3 = c1+c2+c3w;  /* weight scales the event term only (#56) */
+  c1c2c3 = c1+c2+c3;  /* weight scales the event terms only (#56) */
  
   if(G.entry==DLLIKE) {
     /**

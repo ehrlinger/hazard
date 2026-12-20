@@ -42,7 +42,7 @@ logical SETCOE_obs_loop(void){
     }
     Setcoe.sc1pc3 += (c1w+Setcoe.c3w);
   }
-  c1c2c3 = c1+c2+Setcoe.c3w;  /* weight scales the event term only (#56) */
+  c1c2c3 = c1+c2+c3;  /* weight scales the event terms only (#56) */
  
   hzr_calc_loge_mu();
  

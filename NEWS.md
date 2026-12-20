@@ -56,7 +56,7 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
   standard errors. The fixed program's standard errors agree with
   TemporalHazard's analytic `vcov()` to four significant figures. Estimates and
   the log-likelihood do not change.
-* **`WEIGHT` now scales only the event's log-hazard term, as in production
+* **`WEIGHT` now scales only the events' log-hazard terms, as in production
   HAZARD 4.3.0** (#56). The source multiplied an event subject's cumulative
   hazard (its exposure) by the weight as well, in the likelihood, the
   Conservation of Events step and the derivatives. A censored subject's
@@ -69,8 +69,9 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
   4.3.0 listing's log-likelihood, -576.557, where this build reported -581.528,
   and its iteration 0 is identical to that listing. Unweighted jobs do not
   change: the other eight corpus jobs give byte-identical listings. Weighted
-  interval-censored rows (`ICENSOR` with `WEIGHT`) are not changed here and are
-  still being checked against production.
+  interval-censored rows (`ICENSOR` with `WEIGHT`) had the same defect and get
+  the same fix: on a second four-row probe, production gives log(muC)
+  -1.02962, this build gave -1.56862 before the fix and -1.02962 after it.
 
 ## v4.4.6 — Hardened startup validation + invocation telemetry (2026-04-29)
 
