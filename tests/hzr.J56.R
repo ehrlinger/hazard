@@ -24,8 +24,8 @@
 #   X4   -1.94591      0.7071068   -5.89182
 #
 # Before #56 this source gave X1 -1.09861 / -10.4931 and X3 -1.56862 /
-# -12.8431. X5 has not been run through production; its listing here,
-# hzr.J56.X5.lst, is this build's (log likelihood -624.357).
+# -12.8431. X5 was run through production 4.3.0 on 2026-12-20 and matches
+# hzr.J56.X5.lst exactly (log likelihood -624.357; estimates, SEs, Z, p).
 #
 # The hzr.J56.X*.lst listings are this build's output.
 xpt <- function(d, ix) haven::write_xpt(d, sprintf("hzr.J56.%s.dta", ix),
