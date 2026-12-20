@@ -71,7 +71,7 @@ logical SETLIK_obs_loop(void);
  
             _                               _   _                  _
            |                                 | |                    |
-         - |C1(I)*W1(I) + C2(I) + C3(I)*W3(I)|*|CF(T(I)) - CF(ST(I))|
+         - |C1(I) + C2(I) + C3(I)            |*|CF(T(I)) - CF(ST(I))|
            |_                               _| |_                  _|
  
                                                    _

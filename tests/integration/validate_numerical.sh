@@ -375,6 +375,81 @@ run_hzr_J49_X1() {
 }
 
 # ------------------------------------------------------------------ #
+# Test cases: hzr.J56.X1 - X5 (#56, WEIGHT)                          #
+#   X1-X4 are four-row probes with a constant hazard, so each        #
+#   estimate is closed form. X1 and X3 carry WEIGHT (X3 on interval  #
+#   censored rows); X2 and X4 are the same rows without it. Their    #
+#   expected values are the production HAZARD 4.3.0 binary's output  #
+#   (production SAS server, 2026-12-20), not this build's. Before    #
+#   #56, X1 gave C0 -1.09861 and X3 -1.56862: the source weighted    #
+#   exposure.                                                        #
+#   X5 is a non-constant hazard (early phase, every shape fixed, plus #
+#   a constant phase, covariate X1, exact, interval and right        #
+#   censored rows, every weight nonzero). Its expected value is this #
+#   build's own; production has not yet run it.                      #
+# ------------------------------------------------------------------ #
+
+run_hzr_J56_one() {
+    local ix="$1" want_ll="$2" want_c0="$3"
+    local test_name="hzr.J56.${ix}"
+    local job="${TESTS_DIR}/${test_name}.sas"
+    local data="${TESTS_DIR}/${test_name}.dta"
+    local run_dir="${TMPDIR}/${test_name}"
+    local output_file="${run_dir}/${test_name}.lst"
+
+    echo ""
+    echo "--- ${test_name} ---"
+
+    if [ ! -f "${job}" ] || [ ! -f "${data}" ]; then
+        fail "${test_name}:fixture" "missing ${job} or ${data}"; return
+    fi
+    mkdir -p "${run_dir}"
+    cp "${data}" "${run_dir}/hzr.J56.${ix}.dta"
+    cp "${data}" "${run_dir}/hzr_J56_${ix}.dta"
+
+    local rc=0
+    TMPDIR="${run_dir}" "${HAZARD_BIN}" < "${job}" > "${output_file}" 2>&1 || rc=$?
+    if [ "${rc}" -eq 0 ]; then
+        pass "${test_name}:exit_status"
+    else
+        fail "${test_name}:exit_status" "hazard exited ${rc}"
+        tail -n 15 "${output_file}" | sed 's/^/          /'
+    fi
+
+    # The label reads "Log Likelihood" or "Log likelihood"; the value is
+    # on the next line (";  -8.46574").
+    local ll
+    ll="$(awk 'tolower($0) ~ /log likelihood =/ { getline; sub(/^;[ ]*/, ""); v = $0 }
+               END { print v }' "${output_file}")"
+    if numbers_equal_dp "${ll}" "${want_ll}" 3; then
+        pass "${test_name}:loglik (${ll})"
+    else
+        fail "${test_name}:loglik" "got '${ll}', expected ${want_ll}"
+    fi
+
+    if [ -n "${want_c0}" ]; then
+        # Parameter Estimate Summary: "+2,C0" then the estimate line.
+        local c0
+        c0="$(awk '/Parameter Estimate Summary/ { insum = 1 }
+                   insum && /^\+2,C0/ { getline; sub(/^\+[0-9]+,[ ]*/, ""); print; exit }' \
+              "${output_file}")"
+        if numbers_equal_dp "${c0}" "${want_c0}" 5; then
+            pass "${test_name}:C0 (${c0})"
+        else
+            fail "${test_name}:C0" "got '${c0}', expected ${want_c0}"
+        fi
+    fi
+}
+
+run_hzr_J56() {
+    run_hzr_J56_one X1 -8.46574 -0.693147
+    run_hzr_J56_one X2 -5.21888 -1.60944
+    run_hzr_J56_one X3 -10.1481 -1.02962
+    run_hzr_J56_one X4 -5.89182 -1.94591
+    run_hzr_J56_one X5 -624.357 ""
+}
+
+# ------------------------------------------------------------------ #
 # Main                                                                 #
 # ------------------------------------------------------------------ #
 
@@ -392,6 +467,7 @@ run_hm_death_AVC
 run_hz_deadp_KUL
 run_version_regression
 run_hzr_J49_X1
+run_hzr_J56
 
 echo ""
 echo "========================================"

@@ -79,7 +79,7 @@ logical SETCOE_obs_loop(void){
      WITHIN EACH PHASE.
      _                                                 _
      NOBS|                                                   |
-     SUMCF(J) = SUM |(C1(I)*W1(I) + C2(I) + C3(I)*W3(I))*(CFJ(T)-CFT(ST)|
+     SUMCF(J) = SUM |(C1(I) + C2(I) + C3(I))*(CFJ(T)-CFT(ST)|            
      I=1 |_                                                 _|
   **/
   if(G.entry==SETCOE) {
@@ -108,7 +108,7 @@ logical SETCOE_obs_loop(void){
      PUT TOGETHER THE PIECES.
      _                                                  _
      |                                                    |
-     SUMCHZ = SUM |(C1(I)*W1(I) + C2(I) + C3(I)*W3(I))*(CF(T) - CF(ST))|
+     SUMCHZ = SUM |(C1(I) + C2(I) + C3(I))*(CF(T) - CF(ST))|            
      I=1 |_                                                  _|
   **/
   sumchz = c1c2c3*(cumhaz-cumhst);
