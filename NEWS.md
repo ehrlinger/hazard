@@ -56,6 +56,39 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
   standard errors. The fixed program's standard errors agree with
   TemporalHazard's analytic `vcov()` to four significant figures. Estimates and
   the log-likelihood do not change.
+* **`WEIGHT` now scales only the events' log-hazard terms, as in production
+  HAZARD 4.3.0** (#56). The source multiplied an event subject's cumulative
+  hazard (its exposure) by the weight as well, in the likelihood, the
+  Conservation of Events step and the derivatives. A censored subject's
+  exposure was never weighted. The 4.3.0 binary in production does not weight
+  exposure, for exact or interval-censored events. With a constant hazard its
+  estimate is the sum of the weights over the total follow-up time, as the
+  comment in `setlik.c` and the `WEIGHT` documentation describe.
+
+  **This changes every weighted fit**: its log-likelihood, estimates, standard
+  errors, Wald p-values, and any stepwise selection that depends on them.
+  Weighted results now differ from every 4.4.x build, including the Windows
+  4.4.5 SAS capture (`tests/corpus/hazard/reference/v4.4.5-windows-x64-sas/`),
+  which prints -581.528 for `hz.tm123.OMC`, as do `tests/hz.tm123.OMC.lst` and
+  `tests/output/hz.tm123.OMC.lst`. On macOS, `tests/validate_corpus.sh`
+  compares against the `v4.4.4-macos-arm64` reference by default, so
+  `hz.tm123.OMC` fails there until that reference is recaptured; this release
+  does not recapture it. Unweighted jobs do not change: the other eight corpus
+  jobs give byte-identical listings. As before, standard errors depend on the
+  units of the weights: multiplying every weight by k shrinks them by a factor
+  of sqrt(k). Each phase's log scale (log mu) also moves by log(k), since the
+  hazard now measures weight per unit time.
+
+  New regression jobs `tests/hzr.J56.X1` to `X5`, run by
+  `tests/integration/validate_numerical.sh`. X1 to X4 are four-row probes
+  whose expected values are the production 4.3.0 binary's output: log(muC)
+  -0.693147 with exact weighted events (-1.09861 before this fix) and
+  -1.02962 with weighted interval-censored events (-1.56862 before). X5 is a
+  300-row synthetic job with a non-constant hazard, every shape fixed, and
+  exact, interval-censored and right-censored rows all weighted; its expected
+  value is this build's own. `hz.tm123.OMC` now ends at the 4.3.0 listing's
+  log-likelihood, -576.557 (previously -581.528), and its iteration 0 is
+  identical to that listing.
 
 ## v4.4.6 — Hardened startup validation + invocation telemetry (2026-04-29)
 

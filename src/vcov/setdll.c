@@ -47,7 +47,7 @@
  
            _                               _   _                  _
           |                                 | |                    |
-        - |C1(I)*W1(I) + C2(I) + C3(I)*W3(I)|*|CF(T(I)) - CF(ST(I))|
+        - |C1(I) + C2(I) + C3(I)            |*|CF(T(I)) - CF(ST(I))|
           |_                               _| |_                  _|
  
                                                            _
@@ -122,7 +122,7 @@
                      |          |_
                      |_
  
-           - (C1(I)*W1(I)+C2(I)+C3(I)*W3(I))*(CF(L,T(I)) - CF(L,ST(I)))
+           - (C1(I)+C2(I)+C3(I))*(CF(L,T(I)) - CF(L,ST(I)))
  
                                                                  _
                                                                _  |
@@ -178,7 +178,7 @@
  
        _                               _   _                      _
       |                                 | |                        |
-    - |C1(I)*W1(I) + C2(I) + C3(I)*W3(I)|*|CF(K,T(I)) - CF(K,ST(I))|
+    - |C1(I) + C2(I) + C3(I)            |*|CF(K,T(I)) - CF(K,ST(I))|
       |_                               _| |_                      _|
  
                                   _                      _
@@ -744,7 +744,7 @@ void d2lcon(double *d2ll)
  
     /* NOW FORM THE LOG LIKLIHOOD FUNCTION */
     c2 = Common.obs[Im1p7+3];
-    c1c2c3 = c1w+c2+c3w;
+    c1c2c3 = c1+c2+c3;  /* weight scales the event terms only (#56) */
       
     /**
        NOW CALCULATE THE SCALING FACTORS FOR EACH DERIVATIVE IF THESE

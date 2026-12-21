@@ -375,6 +375,121 @@ run_hzr_J49_X1() {
 }
 
 # ------------------------------------------------------------------ #
+# Test cases: hzr.J56.X1 - X5 (#56, WEIGHT)                          #
+#   X1-X4 are four-row probes with a constant hazard, so each        #
+#   estimate is closed form. X1 and X3 carry WEIGHT (X3 on interval  #
+#   censored rows); X2 and X4 are the same rows without it. Their    #
+#   expected values are the production HAZARD 4.3.0 binary's output  #
+#   (production SAS server, 2026-12-20), not this build's. Before    #
+#   #56, X1 gave C0 -1.09861 and X3 -1.56862: the source weighted    #
+#   exposure.                                                        #
+#   X5 is a non-constant hazard (early phase, every shape fixed, plus #
+#   a constant phase, covariate X1, exact, interval and right        #
+#   censored rows, every weight nonzero). Its expected value is this #
+#   build's own; production has not yet run it.                      #
+# ------------------------------------------------------------------ #
+
+run_hzr_J56_one() {
+    # $4: expected standard errors, in table order, space separated.
+    # $5: "nocon" runs the same job and data with NOCONSERVE added; the
+    #     optimum, and so every expected value, is the same as with CoE.
+    local ix="$1" want_ll="$2" want_c0="$3" want_ses="$4" mode="${5:-}"
+    local test_name="hzr.J56.${ix}"
+    local job="${TESTS_DIR}/${test_name}.sas"
+    local data="${TESTS_DIR}/${test_name}.dta"
+    [ "${mode}" = "nocon" ] && test_name="${test_name}.NOCONSERVE"
+    local run_dir="${TMPDIR}/${test_name}"
+    local output_file="${run_dir}/${test_name}.lst"
+
+    echo ""
+    echo "--- ${test_name} ---"
+
+    if [ ! -f "${job}" ] || [ ! -f "${data}" ]; then
+        fail "${test_name}:fixture" "missing ${job} or ${data}"; return
+    fi
+    mkdir -p "${run_dir}"
+    cp "${data}" "${run_dir}/hzr.J56.${ix}.dta"
+    cp "${data}" "${run_dir}/hzr_J56_${ix}.dta"
+    if [ "${mode}" = "nocon" ]; then
+        sed -E 's/(PROC HAZARD DATA=[A-Z0-9]+)/\1 NOCONSERVE/' "${job}" \
+            > "${run_dir}/job.sas"
+        job="${run_dir}/job.sas"
+        if ! grep -q NOCONSERVE "${job}"; then
+            fail "${test_name}:fixture" "NOCONSERVE was not inserted"; return
+        fi
+    fi
+
+    local rc=0
+    TMPDIR="${run_dir}" "${HAZARD_BIN}" < "${job}" > "${output_file}" 2>&1 || rc=$?
+    if [ "${rc}" -eq 0 ]; then
+        pass "${test_name}:exit_status"
+    else
+        fail "${test_name}:exit_status" "hazard exited ${rc}"
+        tail -n 15 "${output_file}" | sed 's/^/          /'
+    fi
+
+    # The label reads "Log Likelihood" or "Log likelihood"; the value is
+    # on the next line (";  -8.46574").
+    local ll
+    ll="$(awk 'tolower($0) ~ /log likelihood =/ { getline; sub(/^;[ ]*/, ""); v = $0 }
+               END { print v }' "${output_file}")"
+    if numbers_equal_dp "${ll}" "${want_ll}" 3; then
+        pass "${test_name}:loglik (${ll})"
+    else
+        fail "${test_name}:loglik" "got '${ll}', expected ${want_ll}"
+    fi
+
+    if [ -n "${want_c0}" ]; then
+        # Parameter Estimate Summary: "+2,C0" then the estimate line.
+        local c0
+        c0="$(awk '/Parameter Estimate Summary/ { insum = 1 }
+                   insum && /^\+2,C0/ { getline; sub(/^\+[0-9]+,[ ]*/, ""); print; exit }' \
+              "${output_file}")"
+        if numbers_equal_dp "${c0}" "${want_c0}" 5; then
+            pass "${test_name}:C0 (${c0})"
+        else
+            fail "${test_name}:C0" "got '${c0}', expected ${want_c0}"
+        fi
+    fi
+
+    # Standard errors: the line after each estimate in the Parameter
+    # Estimate Summary. Every expected SE must be matched, in order,
+    # within 1e-4 relative; a missing or extra row fails.
+    if [ -n "${want_ses}" ]; then
+        local ses
+        ses="$(awk '/Parameter Estimate Summary/ { insum = 1 }
+                    insum && /^\+2,[A-Z]/ { getline; getline se
+                        sub(/^\+[0-9]+,[ ]*/, "", se); printf "%s ", se }' \
+               "${output_file}")"
+        if awk -v got="${ses}" -v want="${want_ses}" 'BEGIN {
+                ng = split(got, g, " "); nw = split(want, w, " ")
+                if (ng != nw) exit 1
+                for (i = 1; i <= nw; i++) {
+                    if (g[i] !~ /^[0-9.]+$/) exit 1
+                    d = (g[i] - w[i]) / w[i]; if (d < 0) d = -d
+                    if (d > 1e-4) exit 1
+                }
+                exit 0 }'; then
+            pass "${test_name}:std_errors (${ses% })"
+        else
+            fail "${test_name}:std_errors" "got '${ses% }', expected ${want_ses}"
+        fi
+    fi
+}
+
+run_hzr_J56() {
+    run_hzr_J56_one X1 -8.46574 -0.693147 "0.4472136"
+    run_hzr_J56_one X2 -5.21888 -1.60944 "0.7071068"
+    run_hzr_J56_one X3 -10.1481 -1.02962 "0.4472136"
+    run_hzr_J56_one X4 -5.89182 -1.94591 "0.7071068"
+    run_hzr_J56_one X5 -624.357 "" "0.1654135 0.2533777 0.1397632 0.1787572"
+    # Copilot review: the same weighted jobs under NOCONSERVE.
+    run_hzr_J56_one X1 -8.46574 -0.693147 "0.4472136" nocon
+    run_hzr_J56_one X3 -10.1481 -1.02962 "0.4472136" nocon
+    run_hzr_J56_one X5 -624.357 "" "0.1654135 0.2533777 0.1397632 0.1787572" nocon
+}
+
+# ------------------------------------------------------------------ #
 # Main                                                                 #
 # ------------------------------------------------------------------ #
 
@@ -392,6 +507,7 @@ run_hm_death_AVC
 run_hz_deadp_KUL
 run_version_regression
 run_hzr_J49_X1
+run_hzr_J56
 
 echo ""
 echo "========================================"

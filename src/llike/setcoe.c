@@ -230,8 +230,24 @@ void setcoe(void)
  
  
           NOBS
-       +  SUM (C1(I)*W1(I) + C2(I) + C3(I)*W3(I))*(CF(T) - CF(ST))
+       +  SUM (C1(I) + C2(I) + C3(I))*(CF(T) - CF(ST))
           I=1
+ 
+     THE WEIGHT MULTIPLIES THE EVENT TERMS ONLY: THE LOG HAZARD OF AN
+     EVENT AT KNOWN TIME, AND THE LOG INTERVAL HAZARD OF AN INTERVAL
+     CENSORED EVENT.  EVERY SUBJECT'S CUMULATIVE HAZARD (ITS EXPOSURE)
+     ENTERS UNWEIGHTED, SO WITH A CONSTANT HAZARD THE ESTIMATE IS THE
+     SUM OF THE WEIGHTS OVER THE TOTAL FOLLOW-UP TIME.  THIS MATCHES
+     THE PRODUCTION HAZARD 4.3.0 BINARY, MEASURED ON PROBE JOBS
+     (#56, TESTS/HZR.J56.X1-X4).
+ 
+     NOTE (#56): ASSUMPTION 3 ABOVE, ONE WEIGHTING COMPONENT PER TYPE
+     OF INFORMATION, WAS THE ARGUMENT FOR THE EARLIER FORM OF THIS
+     SOURCE, WHICH ALSO WEIGHTED AN EVENT SUBJECT'S EXPOSURE:
+     SUM (C1(I)*W1(I) + C2(I) + C3(I)*W3(I))*(CF(T) - CF(ST)).
+     THAT FORM IS SUPERSEDED HERE BY MATCHING PRODUCTION 4.3.0, NOT BY
+     A NEW DERIVATION.  WHICH WEIGHTING THE PROGRAM SHOULD IMPLEMENT
+     IS LEFT TO THE MAINTAINER.
  
  
      WHERE
@@ -428,7 +444,7 @@ void setcoe(void)
                _                                                    _
               |                                                      |
               |NOBS                                                  |
-       FACTOR*|SUM (C1(I)*W1(I)+C2(I)+C3(I)*W3(I))*(CF'(T) - CF'(ST))|
+       FACTOR*|SUM (C1(I)+C2(I)+C3(I))*(CF'(T) - CF'(ST))|            
               |I=1                                                   |
               |_                                                    _|
  

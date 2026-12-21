@@ -228,7 +228,7 @@ obs_loglik <- function(time, c1, c2, c3, weight, ctime, stime,
   ch_st  <- if (stime > 0) cumhaz_fn(stime) else 0
 
   # Base term: all subjects contribute time at risk
-  ll <- -(c1w + c2 + c3w) * (ch_t - ch_st)
+  ll <- -(c1 + c2 + c3) * (ch_t - ch_st)  # weights scale the event terms only (#56)
 
   # Events term
   if (c1 > 0) ll <- ll + c1w * log(hazard_fn(time))
