@@ -208,7 +208,7 @@ ln_g1_sg1 <- function(t, delta, rho, nu, m) {
 
 **C (setlik.c / SETLIK_obs_loop — implicit structure):**
 ```c
-llike_i = -(c1w + c2 + c3w) * (cumhaz - cumhst)
+llike_i = -(c1 + c2 + c3) * (cumhaz - cumhst)   // weights scale the event terms only (#56)
          + c1w * log(hazard)        // if c1 > 0
          + c3w * log(dcf / dt);    // if c3 > 0, interval censored
 ```

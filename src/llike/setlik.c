@@ -79,7 +79,7 @@ logical SETLIK_obs_loop(void);
                            |                      | |
                            | CF(T(I)) - CF(CT(I)) | |
          + C3(I)*W3(I)*LOGE|----------------------| |
-                           |     CT(I) - T(I)     | |
+                           |     T(I) - CT(I)     | |
                            |_                    _| |
                                                    _|
  
