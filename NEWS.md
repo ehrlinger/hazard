@@ -85,8 +85,8 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
   -0.693147 with exact weighted events (-1.09861 before this fix) and
   -1.02962 with weighted interval-censored events (-1.56862 before). X5 is a
   300-row synthetic job with a non-constant hazard, every shape fixed, and
-  exact, interval-censored and right-censored rows all weighted; its expected
-  value is this build's own. `hz.tm123.OMC` now ends at the 4.3.0 listing's
+  exact, interval-censored and right-censored rows all weighted; production
+  4.3.0 reproduces its log-likelihood, estimates and standard errors exactly. `hz.tm123.OMC` now ends at the 4.3.0 listing's
   log-likelihood, -576.557 (previously -581.528), and its iteration 0 is
   identical to that listing.
 

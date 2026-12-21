@@ -385,15 +385,17 @@ run_hzr_J49_X1() {
 #   exposure.                                                        #
 #   X5 is a non-constant hazard (early phase, every shape fixed, plus #
 #   a constant phase, covariate X1, exact, interval and right        #
-#   censored rows, every weight nonzero). Its expected value is this #
-#   build's own; production has not yet run it.                      #
+#   censored rows, every weight nonzero). Production 4.3.0 matched   #
+#   its log likelihood, estimates and SEs exactly (2026-12-20).      #
 # ------------------------------------------------------------------ #
 
 run_hzr_J56_one() {
     # $4: expected standard errors, in table order, space separated.
     # $5: "nocon" runs the same job and data with NOCONSERVE added; the
     #     optimum, and so every expected value, is the same as with CoE.
+    # $6: expected estimates, in table order, space separated.
     local ix="$1" want_ll="$2" want_c0="$3" want_ses="$4" mode="${5:-}"
+    local want_ests="${6:-}"
     local test_name="hzr.J56.${ix}"
     local job="${TESTS_DIR}/${test_name}.sas"
     local data="${TESTS_DIR}/${test_name}.dta"
@@ -475,6 +477,29 @@ run_hzr_J56_one() {
             fail "${test_name}:std_errors" "got '${ses% }', expected ${want_ses}"
         fi
     fi
+
+    # Estimates: the line after each parameter label, same rules as the
+    # standard errors (1e-4 relative, row count must match).
+    if [ -n "${want_ests}" ]; then
+        local ests
+        ests="$(awk '/Parameter Estimate Summary/ { insum = 1 }
+                     insum && /^\+2,[A-Z]/ { getline e
+                         sub(/^\+[0-9]+,[ ]*/, "", e); printf "%s ", e }' \
+                "${output_file}")"
+        if awk -v got="${ests}" -v want="${want_ests}" 'BEGIN {
+                ng = split(got, g, " "); nw = split(want, w, " ")
+                if (ng != nw) exit 1
+                for (i = 1; i <= nw; i++) {
+                    if (g[i] !~ /^-?[0-9.]+$/) exit 1
+                    d = (g[i] - w[i]) / w[i]; if (d < 0) d = -d
+                    if (d > 1e-4) exit 1
+                }
+                exit 0 }'; then
+            pass "${test_name}:estimates (${ests% })"
+        else
+            fail "${test_name}:estimates" "got '${ests% }', expected ${want_ests}"
+        fi
+    fi
 }
 
 run_hzr_J56() {
@@ -482,11 +507,13 @@ run_hzr_J56() {
     run_hzr_J56_one X2 -5.21888 -1.60944 "0.7071068"
     run_hzr_J56_one X3 -10.1481 -1.02962 "0.4472136"
     run_hzr_J56_one X4 -5.89182 -1.94591 "0.7071068"
-    run_hzr_J56_one X5 -624.357 "" "0.1654135 0.2533777 0.1397632 0.1787572"
+    run_hzr_J56_one X5 -624.357 "" "0.1654135 0.2533777 0.1397632 0.1787572" "" \
+        "-0.65079 -0.0639161 -2.00142 0.6335982"
     # Copilot review: the same weighted jobs under NOCONSERVE.
     run_hzr_J56_one X1 -8.46574 -0.693147 "0.4472136" nocon
     run_hzr_J56_one X3 -10.1481 -1.02962 "0.4472136" nocon
-    run_hzr_J56_one X5 -624.357 "" "0.1654135 0.2533777 0.1397632 0.1787572" nocon
+    run_hzr_J56_one X5 -624.357 "" "0.1654135 0.2533777 0.1397632 0.1787572" nocon \
+        "-0.65079 -0.0639161 -2.00142 0.6335982"
 }
 
 # ------------------------------------------------------------------ #

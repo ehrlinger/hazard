@@ -83,13 +83,14 @@ logical DCEOBJ_obs_loop(void);
                   - |C1(I) + C2(I) + C3(I)|*|CF(T(I)) - CF(ST(I))|
                     |_                   _| |_                  _|
 
-                                                              _
-                                    _                       _  |
-                                   |                         | |
-                                   | CF(T(I)) - CF(CT(I))    | |
-                  + C3(I)*W(I)*LOGE|E                    - 1 | |
-                                   |_                       _| |
-                                                              _|
+                                                           _
+                                    _                    _  |
+                                   |                      | |
+                                   | CF(T(I)) - CF(CT(I)) | |
+                  + C3(I)*W(I)*LOGE|----------------------| |
+                                   |     T(I) - CT(I)     | |
+                                   |_                    _| |
+                                                           _|
 
      WHERE
        W(I)  = WEIGHT OF EVENT AT TIME=T (POSITIVE VALUE)
