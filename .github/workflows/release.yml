@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and release (empty: build only, publish nothing)"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -12,6 +17,13 @@ permissions:
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
+
+env:
+  # Name used in the archives: the tag being released, or the commit when a
+  # manual run only tests the builds.
+  RELEASE_NAME: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || github.sha }}
+  # Keep the macOS binary usable on macOS 14 when it is built on a newer runner.
+  MACOSX_DEPLOYMENT_TARGET: "14.0"
 
 jobs:
   build-unix:
@@ -27,7 +39,7 @@ jobs:
           - os: ubuntu-24.04-arm
             name: linux-arm64
             artifact: linux-arm64
-          - os: macos-14
+          - os: macos-15
             name: macos-arm64
             artifact: macos-arm64
           # macos-x64 intentionally dropped: the macos-13 runner label
@@ -40,6 +52,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
 
       - name: Install build tools (Linux)
         if: runner.os == 'Linux'
@@ -67,14 +81,14 @@ jobs:
 
       - name: Package archive
         run: |
-          archive="hazard-${GITHUB_REF_NAME}-${{ matrix.artifact }}.tar.gz"
+          archive="hazard-${RELEASE_NAME}-${{ matrix.artifact }}.tar.gz"
           tar -czf "$archive" -C dist hazard
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.artifact }}
-          path: hazard-${{ github.ref_name }}-${{ matrix.artifact }}.tar.gz
+          path: hazard-${{ env.RELEASE_NAME }}-${{ matrix.artifact }}.tar.gz
           retention-days: 14
 
   build-windows:
@@ -83,6 +97,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
 
       - name: Set up MSYS2 (UCRT64)
         uses: msys2/setup-msys2@v2
@@ -116,18 +132,19 @@ jobs:
       - name: Package archive
         shell: pwsh
         run: |
-          $archive = "hazard-${env:GITHUB_REF_NAME}-windows-x64.zip"
+          $archive = "hazard-${env:RELEASE_NAME}-windows-x64.zip"
           Compress-Archive -Path dist/hazard/* -DestinationPath $archive -Force
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-windows-x64
-          path: hazard-${{ github.ref_name }}-windows-x64.zip
+          path: hazard-${{ env.RELEASE_NAME }}-windows-x64.zip
           retention-days: 14
 
   publish-release:
     name: Publish GitHub Release
+    if: inputs.tag || github.ref_type == 'tag'
     runs-on: ubuntu-latest
     needs:
       - build-unix
@@ -149,6 +166,7 @@ jobs:
       - name: Publish release assets
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_NAME }}
           generate_release_notes: true
           files: |
             release-assets/**/hazard-*.tar.gz
