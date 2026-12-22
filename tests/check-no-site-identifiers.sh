@@ -63,7 +63,8 @@ scan() {  # $1 = extended regex. 0 = matches, 1 = none, >1 = error
 #      (hazard@bio.ri.ccf.org) is in every copyright header and SAS log since
 #      2000 — ~180 legitimate hits — so a bare-domain pattern is unusable. The
 #      leading class also excludes an `@`, so mail addresses under the internal
-#      domains do not trip it either.
+#      domains do not trip it either. Hostnames ignore case, so every letter
+#      is matched in both cases; `sed` has no portable case-insensitive flag.
 #   2. warehouse SQL Server instances, by naming convention rather than name.
 #   3. a BARE short hostname, by the naming convention's shape:
 #      <site>-<service>-<env>-<NN> and <site>-<service><NN>. Pattern 1 needs
@@ -73,7 +74,7 @@ scan() {  # $1 = extended regex. 0 = matches, 1 = none, >1 = error
 #      `_` included, so `user.host` and `svc_host` match), an optional hyphen
 #      before the number, and two or three digits.
 PATTERNS=(
-    '(^|[^@A-Za-z0-9._-])[a-z0-9-]+\.(lerner\.ccf\.org|cchs\.net)'
+    '(^|[^@A-Za-z0-9._-])[A-Za-z0-9-]+\.([Ll][Ee][Rr][Nn][Ee][Rr]\.[Cc][Cc][Ff]\.[Oo][Rr][Gg]|[Cc][Cc][Hh][Ss]\.[Nn][Ee][Tt])'
     'ESQL[A-Z0-9]{2,}'
     '(^|[^A-Za-z0-9-])[A-Za-z]{2,4}-[A-Za-z]{2,5}-[A-Za-z]-?[0-9]{2,3}([^A-Za-z0-9]|$)'
     '(^|[^A-Za-z0-9-])[A-Za-z]{2,4}-[A-Za-z]{2,5}[0-9]{2,3}([^A-Za-z0-9]|$)'
@@ -84,7 +85,7 @@ PATTERNS=(
 # second pass over the hits rather than part of the pattern. The pass deletes
 # the allowed text and re-tests what is left; dropping every line that merely
 # contained it would let an internal host share a line with the public one.
-ALLOW='www\.lerner\.ccf\.org'
+ALLOW='[Ww][Ww][Ww]\.[Ll][Ee][Rr][Nn][Ee][Rr]\.[Cc][Cc][Ff]\.[Oo][Rr][Gg]'
 
 # Guard the guard. A `git filter-repo --replace-text` rewrite treats this file
 # like any other and can rewrite a pattern into a placeholder — which happened

@@ -129,6 +129,7 @@ echo "========================================================"
 # committed hostname is worth failing the run before anything else.
 
 run_suite "Site-identifier scan" "${SCRIPT_DIR}/check-no-site-identifiers.sh"
+run_suite "Site-identifier scan self-test" "${SCRIPT_DIR}/test-no-site-identifiers.sh"
 
 # ------------------------------------------------------------------ #
 # Unit tests                                                           #
