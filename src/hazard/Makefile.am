@@ -24,17 +24,18 @@ AM_CPPFLAGS = $(EXTRA_INCLUDES) \
 	-I$(top_srcdir)/src/optim \
 	-I$(top_srcdir)/src/stat
 
-# Library pointers, libs are constructed in the build locations
-AM_LDFLAGS = -L$(top_builddir)/src/vars \
-	-L$(top_builddir)/src/vcov \
-	-L$(top_builddir)/src/stat \
-	-L$(top_builddir)/src/optim \
-	-L$(top_builddir)/src/model \
-	-L$(top_builddir)/src/llike \
-	-L$(top_builddir)/src/utils \
-	-L$(top_builddir)/src/common
-
-LDADD = -lvars -lvcov -lstat -loptim -lmodel -lllike -lutils -lcommon -lm
+# Libraries are constructed in the build locations. Name them by path, not
+# as -l flags: automake makes the program depend only on libraries given by
+# path, so with -l an incremental make kept the old binary (#58).
+LDADD = $(top_builddir)/src/vars/libvars.a \
+	$(top_builddir)/src/vcov/libvcov.a \
+	$(top_builddir)/src/stat/libstat.a \
+	$(top_builddir)/src/optim/liboptim.a \
+	$(top_builddir)/src/model/libmodel.a \
+	$(top_builddir)/src/llike/libllike.a \
+	$(top_builddir)/src/utils/libutils.a \
+	$(top_builddir)/src/common/libcommon.a \
+	-lm
 
 # The production executable
 bin_PROGRAMS = hazard

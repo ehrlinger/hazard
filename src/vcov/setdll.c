@@ -649,6 +649,7 @@ void d2lcon(double *d2ll)
        OBJECTIVE EVALUATION THAT FOLLOWS ADDS THE SAME LFACTR TO LNMU*
        (DCEOBJ_OBS_LOOP, SETOBJ.C) */
 
+    cumhst = ZERO;
     stime = Common.obs[Im1p7+6];
     if(stime>ZERO) {
       if(Common.phase[1]) {

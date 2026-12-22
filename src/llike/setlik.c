@@ -370,24 +370,9 @@ logical SETLIK_obs_loop(void){
   G.Im1p7 = (G.I*HZRstr.pp7)-1;
  
   time = Common.obs[G.Im1p7+1];
-  if(HZRstr.mode<=0 && G.entry==D2LCON) {
-    if(Common.phase[1]==1) {
-      lcf[1] = HZRstr.lnmu1[G.I]+HZRstr.lng1[G.I];
-      lhf[1] = HZRstr.lnmu1[G.I]+HZRstr.lnsg1[G.I];
-    }
-    if(Common.phase[2]==1) {
-      lcf[2] = HZRstr.lnmu2[G.I]+HZRstr.lng2[G.I];
-      lhf[2] = HZRstr.lnmu2[G.I];
-    }
-    if(Common.phase[3]==1) {
-      lcf[3] = HZRstr.lnmu3[G.I]+HZRstr.lng3[G.I];
-      lhf[3] = HZRstr.lnmu3[G.I]+HZRstr.lnsg3[G.I];
-    }
-  } else {
-    hzr_calc_loge_mu();
-    if(!hzr_cum_haz_func(time,lcf,&HZRstr.lng1,lhf,&HZRstr.lnsg1,FALSE))
-      return FALSE;
-  }
+  hzr_calc_loge_mu();
+  if(!hzr_cum_haz_func(time,lcf,&HZRstr.lng1,lhf,&HZRstr.lnsg1,FALSE))
+    return FALSE;
 
   if(!hzr_cum_haz_calc(&cumhaz,cf,lcf))
     return FALSE;
@@ -427,15 +412,7 @@ logical SETLIK_obs_loop(void){
     cumhct = ZERO;
     ctime = Common.obs[G.Im1p7+5];
     if(ctime>ZERO) {
-      if(HZRstr.mode<=0 && G.entry==D2LCON) {
-	if(Common.phase[1]==1)
-	  lcfct[1] = HZRstr.lnmu1[G.I]+HZRstr.lng1ct[G.I];
-	if(Common.phase[2]==1)
-	  lcfct[2] = HZRstr.lnmu2[G.I]+HZRstr.lng2ct[G.I];
-	if(Common.phase[3]==1)
-	  lcfct[3] = HZRstr.lnmu3[G.I]+HZRstr.lng3ct[G.I];
-      } else if(!hzr_cum_haz_func(ctime,lcfct,&HZRstr.lng1ct,
-				  NULL,NULL,FALSE))
+      if(!hzr_cum_haz_func(ctime,lcfct,&HZRstr.lng1ct,NULL,NULL,FALSE))
 	return FALSE;
       if(!hzr_cum_haz_calc(&cumhct,cfct,lcfct))
 	return FALSE;
