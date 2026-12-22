@@ -135,7 +135,7 @@ am_hazpred_OBJECTS = hazpred.$(OBJEXT) hazpred_y.$(OBJEXT) \
 	hzp_time_parm_drv.$(OBJEXT) hzp_calc_intcp_subr.$(OBJEXT)
 hazpred_OBJECTS = $(am_hazpred_OBJECTS)
 hazpred_LDADD = $(LDADD)
-hazpred_DEPENDENCIES =
+hazpred_DEPENDENCIES = $(top_builddir)/src/common/libcommon.a
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -358,8 +358,9 @@ top_srcdir = @top_srcdir@
 # Create this CCLD definition (default is just $(CC)) to enable
 # the use of rational tools on the code.
 AM_CPPFLAGS = $(EXTRA_INCLUDES) -I$(top_srcdir)/src/common
-AM_LDFLAGS = -L$(top_builddir)/src/common
-LDADD = -lcommon -lm
+
+# By path, not -lcommon, so that a rebuilt library relinks hazpred (#58).
+LDADD = $(top_builddir)/src/common/libcommon.a -lm
 AM_YFLAGS = -d
 noinst_HEADERS = hazpred.h initprz.h opnfils.h hazpprc.h hzp_calc_XsX.h \
 	stmtprc.h timeprc.h idproc.h cntobsh.h cntobsi.h alocmem.h gethazr.h \

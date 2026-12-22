@@ -12,8 +12,8 @@
 # the use of rational tools on the code.
 AM_CPPFLAGS = $(EXTRA_INCLUDES) -I$(top_srcdir)/src/common
 
-AM_LDFLAGS = -L$(top_builddir)/src/common
-LDADD = -lcommon -lm
+# By path, not -lcommon, so that a rebuilt library relinks hazpred (#58).
+LDADD = $(top_builddir)/src/common/libcommon.a -lm
 
 AM_YFLAGS = -d
 

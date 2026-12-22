@@ -91,7 +91,7 @@ EXTERN struct {
   int I,Im1p7;
   double lmu[4];
   double d1llp[4],d2llij[4][4];
-  enum {SETCOE,CONSTP,CONSRV,DLLIKE,D2LCON} entry;
+  enum {SETCOE,CONSTP,CONSRV,DLLIKE} entry;
   logical dograd,dohess;
 } G;
 
