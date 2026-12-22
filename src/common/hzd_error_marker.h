@@ -5,7 +5,7 @@
  * Format: "HAZARD_ERROR_<CODE> <human-readable message>\n"
  *
  * Always written to stderr. NOT controlled by HZD_LOG_LEVEL — these
- * are protocol-level markers consumed by SAS macros (v4.4.7+) and
+ * are protocol-level markers consumed by SAS macros (planned) and
  * external wrappers, not human-readable diagnostics. Suppressing them
  * would break the binary↔caller contract.
  *

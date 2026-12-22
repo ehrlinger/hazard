@@ -4,7 +4,19 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
 
 ---
 
-## Unreleased
+## v4.4.7: WEIGHT likelihood, standard errors and 64-bit fixes (2026-12-22)
+
+**The version now tells you which `WEIGHT` likelihood a listing used.** The
+program prints its version in the SAS log ("Procedure HAZARD (C-Version
+4.4.7)"). 4.4.7 fits `WEIGHT` as production 4.3.0 does (#56). The released
+4.4.6 does not, but builds made from the `main` branch between 2026-12-20 and
+this version bump have the #56 fix and still print 4.4.6. For a weighted 4.4.6
+listing, check the commit it was built from, or run `tests/hzr.J56.X1.sas`:
+log(muC) is -0.693147 with the fix and -1.09861 without it.
+
+The SAS macro updates, sentinel file and telemetry summary script that the
+4.4.6 notes planned for v4.4.7 are not in this release. They move to a later
+one.
 
 ### Fixes
 
@@ -67,8 +79,8 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
 
   **This changes every weighted fit**: its log-likelihood, estimates, standard
   errors, Wald p-values, and any stepwise selection that depends on them.
-  Weighted results now differ from every 4.4.x build, including the Windows
-  4.4.5 SAS capture (`tests/corpus/hazard/reference/v4.4.5-windows-x64-sas/`),
+  Weighted results now differ from every earlier 4.4.x release, including the
+  Windows 4.4.5 SAS capture (`tests/corpus/hazard/reference/v4.4.5-windows-x64-sas/`),
   which prints -581.528 for `hz.tm123.OMC`, as do `tests/hz.tm123.OMC.lst` and
   `tests/output/hz.tm123.OMC.lst`. On macOS, `tests/validate_corpus.sh`
   compares against the `v4.4.4-macos-arm64` reference by default, so

@@ -10,6 +10,20 @@
 	Correct the likelihood function when using weighting. Update all
 	macros to latest versions from the CCF production set.
 
+4.4.7 2026-12-22
+	Numerical fixes since 4.4.6. Every weighted fit changes; see NEWS.md
+	for details and evidence.
+
+	* WEIGHT scales only the events' log-hazard terms, as in production
+	  4.3.0 (#56).
+	* memclc1(), memclc2(), LINESR(), UMSTOP() and eight more definitions
+	  match their int prototypes, so 64-bit builds no longer overwrite
+	  work-array offsets or the iteration count (#47).
+	* DCOVAR uses a central-difference Hessian when a shape is
+	  estimated (#50).
+	* d2lcon() reads the start-time log scale under CONSERVE (#49).
+	* UMSTOP() counts consecutive maximum steps (#54).
+
 4.4.6 2026-04-29
 	Hardened startup validation + invocation telemetry. Rejects XPORT V8
 	and malformed XPORT files at the I/O boundary with structured stderr

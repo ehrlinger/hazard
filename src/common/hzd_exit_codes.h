@@ -10,7 +10,7 @@
  * Adding a code requires:
  *   1. New HAZARD_EXIT_* constant here
  *   2. Corresponding HAZARD_ERROR_* code string (see hzd_error_marker.h)
- *   3. Entry in docs/BINARY-SAS-PROTOCOL.md (when that file exists in v4.4.7)
+ *   3. Entry in docs/BINARY-SAS-PROTOCOL.md (planned; not written yet)
  *   4. Entry in hzd_error_describe() table
  */
 #ifndef HZD_EXIT_CODES_H
