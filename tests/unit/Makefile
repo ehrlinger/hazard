@@ -19,6 +19,7 @@ CC := gcc
 endif
 SRCDIR   = ../../src/common
 BLACKBOX = ../../src/blackbox
+OPTIM    = ../../src/optim
 CFLAGS   = -std=c99 -Wall -Wextra -Wno-unused-parameter -g \
            -I$(SRCDIR) $(EXTRA_CFLAGS)
 LDFLAGS  = $(EXTRA_LDFLAGS)
@@ -128,11 +129,19 @@ test_transforms: $(GLOBALS) $(TRANSFORM_SRCS) test_transforms.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS) -lm
 
 # ------------------------------------------------------------------ #
+# test_umstop                                                          #
+#   Tests: UMSTOP's five-consecutive-maximum-steps stop (#54)          #
+# ------------------------------------------------------------------ #
+test_umstop: test_umstop.c test_harness_hooks.c $(OPTIM)/umstop.c
+	$(CC) $(CFLAGS) -I$(OPTIM) -o $@ $^ $(LDFLAGS) -lm
+
+# ------------------------------------------------------------------ #
 # Aggregate targets                                                    #
 # ------------------------------------------------------------------ #
 ALL_BINS = test_math_helpers test_shaping_functions test_obs_layout \
            test_error_describe test_log test_error_markers \
-           test_xport_v8_detection test_telemetry test_transforms
+           test_xport_v8_detection test_telemetry test_transforms \
+           test_umstop
 
 all: $(ALL_BINS)
 

@@ -89,6 +89,14 @@ See the [NEWS.md](NEWS.md) file for a detailed history of visible changes.
   4.3.0 reproduces its log-likelihood, estimates and standard errors exactly. `hz.tm123.OMC` now ends at the 4.3.0 listing's
   log-likelihood, -576.557 (previously -581.528), and its iteration 0 is
   identical to that listing.
+* **The optimizer's stop after five consecutive maximum-length steps could
+  never fire** (#54). `UMSTOP()` advanced a local pointer where it meant to
+  add one to the count, so the count stayed at 0. A fit running off in an
+  unbounded direction went on until the iteration limit. It now stops at the
+  fifth such step and prints the existing "Five consecutive steps" message.
+  The maximum step is 1000 times the scale of the starting estimates, so
+  ordinary fits never reach it: all 12 comparison jobs give byte-identical
+  listings.
 
 ## v4.4.6 — Hardened startup validation + invocation telemetry (2026-04-29)
 

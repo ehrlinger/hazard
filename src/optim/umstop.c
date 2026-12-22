@@ -213,8 +213,7 @@ void UMSTOP(double *xc,double *xplus,double *gplus,double *sx,
     return;
   }
 
-  i = *consec++;
-  if(i>=5) {
+  if(++(*consec)>=5) {
     *trmcod = 5;
     return;
   }

@@ -7,6 +7,7 @@ test_log
 test_error_markers
 test_xport_v8_detection
 test_telemetry
+test_umstop
 *.dSYM/
 .cov/
 coverage.info
